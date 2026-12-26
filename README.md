@@ -16,4 +16,4 @@ Use Node 24. Run `npm ci` then `npm run dev -- --port 5174`. Run `npm run lint`,
 - [Day 2 report](docs/DAY_2_REPORT.md)
 - [Day 3 report](docs/DAY_3_REPORT.md)
 
-- [Day 8 order fulfillment](docs/DAY_8_REPORT.md) — admin order workbench with shared cust backend; Day 8 SQL awaits approval.
+- [Day 8 order fulfillment](docs/DAY_8_REPORT.md) — admin order workbench with shared cust backend; Day 8 SQL deployed and verified; positive staff and production frontend acceptance pending.
