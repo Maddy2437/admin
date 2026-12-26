@@ -1,0 +1,2 @@
+# Database contract
+The [canonical schema](https://github.com/Maddy2437/cust/blob/main/docs/DATABASE_SCHEMA.md) and [migration](https://github.com/Maddy2437/cust/blob/main/supabase/migrations/20261226051455_store_foundation.sql) live in cust. This repository holds an identical copy of src/types/contract.ts. Compare its SHA-256 to the cust copy after each migration. Use the same Supabase URL, never run another migration chain. Order, shipment and payment states evolve independently. All privileged mutations require a trusted backend.
