@@ -1,9 +1,22 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, lazy, Suspense, type FormEvent } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+const Dashboard = lazy(() => import("@/features/catalog/Dashboard"));
 import { ShieldCheck } from "lucide-react";
 import { supabase as db } from "@/lib/supabase";
 import { useSession } from "@/lib/session";
 import type { Session } from "@supabase/supabase-js";
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="auth-shell">
+      <article>
+        <header>
+          <ShieldCheck size={18} /> Store administration
+        </header>
+        {children}
+      </article>
+    </main>
+  );
+}
 function Gate({ session }: { session: Session }) {
   const [state, set] = useState("Checking access…");
   const [qr, setQr] = useState("");
@@ -58,6 +71,29 @@ function Gate({ session }: { session: Session }) {
       live = false;
     };
   }, [session]);
+  // Revalidate the current session on focus and periodically. All database
+  // writes and reads independently re-check membership and AAL2 under RLS.
+  useEffect(() => {
+    if (state !== "Staff access confirmed" || !db) return;
+    const connection = db;
+    let live = true;
+    const check = async () => {
+      try {
+        const result = await connection.rpc("admin_access");
+        if (live && (result.error || result.data !== true))
+          set("Access denied. Contact the store owner.");
+      } catch {
+        if (live) set("Unable to verify access");
+      }
+    };
+    const timer = window.setInterval(check, 60_000);
+    window.addEventListener("focus", check);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", check);
+    };
+  }, [state]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!db || busy) return;
@@ -76,8 +112,14 @@ function Gate({ session }: { session: Session }) {
       lock(false);
     }
   }
+  if (state === "Staff access confirmed")
+    return (
+      <Suspense fallback={<Frame>Loading store dashboard…</Frame>}>
+        <Dashboard />
+      </Suspense>
+    );
   return (
-    <>
+    <Frame>
       <h1>{state}</h1>
       {state.startsWith("Access denied. Ask") && !session.user.is_anonymous && (
         <>
@@ -141,7 +183,7 @@ function Gate({ session }: { session: Session }) {
         Sign out
       </button>
       <p role="alert">{error}</p>
-    </>
+    </Frame>
   );
 }
 function Login() {
@@ -165,7 +207,7 @@ function Login() {
     }
   }
   return (
-    <>
+    <Frame>
       <h1>Staff sign in</h1>
       <form onSubmit={submit}>
         <label>
@@ -184,41 +226,30 @@ function Login() {
         <button disabled={busy}>Sign in</button>
       </form>
       <p role="alert">{error}</p>
-    </>
+    </Frame>
   );
 }
 export default function App() {
   const session = useSession();
+  if (!db) return <Frame>Store connection is not configured.</Frame>;
+  if (session === undefined) return <Frame>Restoring session…</Frame>;
   return (
-    <main>
-      <article>
-        <header>
-          <ShieldCheck size={18} /> Store administration
-        </header>
-        {!db ? (
-          "Store connection is not configured."
-        ) : session === undefined ? (
-          "Restoring session…"
-        ) : (
-          <Routes>
-            <Route
-              path="/login"
-              element={session ? <Navigate replace to="/admin" /> : <Login />}
-            />
-            <Route
-              path="/admin"
-              element={
-                session ? (
-                  <Gate key={session.user.id} session={session} />
-                ) : (
-                  <Navigate replace to="/login" />
-                )
-              }
-            />
-            <Route path="*" element={<Navigate replace to="/admin" />} />
-          </Routes>
-        )}
-      </article>
-    </main>
+    <Routes>
+      <Route
+        path="/login"
+        element={session ? <Navigate replace to="/admin" /> : <Login />}
+      />
+      <Route
+        path="/admin/*"
+        element={
+          session ? (
+            <Gate key={session.access_token} session={session} />
+          ) : (
+            <Navigate replace to="/login" />
+          )
+        }
+      />
+      <Route path="*" element={<Navigate replace to="/admin" />} />
+    </Routes>
   );
 }
