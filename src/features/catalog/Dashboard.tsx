@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   ArrowUpRight,
   Store,
+  ClipboardList,
 } from "lucide-react";
 import { client, overview } from "./api";
 import { rupees } from "./validation";
@@ -16,6 +17,7 @@ import { useLoad, PageTitle, LoadState, Status } from "./ui";
 import Categories from "./Categories";
 import { Products, NewProduct, ProductDetail } from "./Products";
 import Inventory from "./Inventory";
+import { Orders, OrderDetails } from "@/features/orders/Orders";
 function Overview() {
   const state = useLoad(overview);
   const d = state.data;
@@ -35,7 +37,7 @@ function Overview() {
         [
           "Open orders",
           d.pending_orders,
-          "Pending payment, confirmed or processing",
+          "Pending payment, confirmed, processing or packed",
         ],
         [
           "Gross collected",
@@ -91,6 +93,7 @@ export default function Dashboard() {
     [busy, setBusy] = useState(false);
   const links = [
     { to: "/admin", label: "Overview", Icon: LayoutDashboard, end: true },
+    { to: "/admin/orders", label: "Orders", Icon: ClipboardList },
     { to: "/admin/products", label: "Products", Icon: Package },
     { to: "/admin/categories", label: "Categories", Icon: Layers },
     { to: "/admin/inventory", label: "Inventory", Icon: Boxes },
@@ -101,7 +104,7 @@ export default function Dashboard() {
         <div className="brand">
           <Store size={25} />
           <div>
-            Store admin<small>Catalog management</small>
+            Store admin<small>Store operations</small>
           </div>
         </div>
         <nav aria-label="Admin navigation">
@@ -140,6 +143,8 @@ export default function Dashboard() {
         <Status error={error} />
         <Routes>
           <Route index element={<Overview />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="orders/:id" element={<OrderDetails />} />
           <Route path="categories" element={<Categories />} />
           <Route path="products" element={<Products />} />
           <Route path="products/new" element={<NewProduct />} />

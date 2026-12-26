@@ -20,6 +20,8 @@ export type Database = {
           country: string;
           created_at: string;
           id: string;
+          is_default: boolean;
+          landmark: string | null;
           line1: string;
           line2: string | null;
           phone: string;
@@ -35,6 +37,8 @@ export type Database = {
           country: string;
           created_at?: string;
           id?: string;
+          is_default?: boolean;
+          landmark?: string | null;
           line1: string;
           line2?: string | null;
           phone: string;
@@ -49,6 +53,8 @@ export type Database = {
           country?: string;
           created_at?: string;
           id?: string;
+          is_default?: boolean;
+          landmark?: string | null;
           line1?: string;
           line2?: string | null;
           phone?: string;
@@ -62,6 +68,7 @@ export type Database = {
       };
       cart_items: {
         Row: {
+          added_price_paise: number | null;
           cart_id: string;
           created_at: string;
           id: string;
@@ -71,6 +78,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          added_price_paise?: number | null;
           cart_id: string;
           created_at?: string;
           id?: string;
@@ -79,6 +87,7 @@ export type Database = {
           variant_id: string;
         };
         Update: {
+          added_price_paise?: number | null;
           cart_id?: string;
           created_at?: string;
           id?: string;
@@ -401,8 +410,10 @@ export type Database = {
           created_at: string;
           discount_paise: number;
           id: string;
+          line_subtotal_paise: number | null;
           name: string;
           order_id: string;
+          product_id: string;
           quantity: number;
           size: string;
           sku: string;
@@ -417,8 +428,10 @@ export type Database = {
           created_at?: string;
           discount_paise: number;
           id?: string;
+          line_subtotal_paise?: never;
           name: string;
           order_id: string;
+          product_id: string;
           quantity: number;
           size: string;
           sku: string;
@@ -432,8 +445,10 @@ export type Database = {
           created_at?: string;
           discount_paise?: number;
           id?: string;
+          line_subtotal_paise?: never;
           name?: string;
           order_id?: string;
+          product_id?: string;
           quantity?: number;
           size?: string;
           sku?: string;
@@ -448,6 +463,13 @@ export type Database = {
             columns: ["order_id"];
             isOneToOne: false;
             referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
             referencedColumns: ["id"];
           },
           {
@@ -500,6 +522,11 @@ export type Database = {
       };
       orders: {
         Row: {
+          fulfillment_version: number;
+          payment_fee_paise: number;
+          payment_method: string | null;
+          payment_mode: string | null;
+          checkout_digest: string | null;
           checkout_key: string;
           contact: NonNullable<Json>;
           created_at: string;
@@ -507,6 +534,7 @@ export type Database = {
           discount_paise: number;
           id: string;
           order_number: string;
+          reservation_expires_at: string | null;
           shipping_address: NonNullable<Json>;
           shipping_paise: number;
           status: string;
@@ -518,6 +546,11 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          fulfillment_version?: number;
+          payment_fee_paise?: number;
+          payment_method?: string | null;
+          payment_mode?: string | null;
+          checkout_digest?: string | null;
           checkout_key: string;
           contact: NonNullable<Json>;
           created_at?: string;
@@ -525,6 +558,7 @@ export type Database = {
           discount_paise: number;
           id?: string;
           order_number: string;
+          reservation_expires_at?: string | null;
           shipping_address: NonNullable<Json>;
           shipping_paise: number;
           status: string;
@@ -535,6 +569,11 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          fulfillment_version?: number;
+          payment_fee_paise?: number;
+          payment_method?: string | null;
+          payment_mode?: string | null;
+          checkout_digest?: string | null;
           checkout_key?: string;
           contact?: NonNullable<Json>;
           created_at?: string;
@@ -542,6 +581,7 @@ export type Database = {
           discount_paise?: number;
           id?: string;
           order_number?: string;
+          reservation_expires_at?: string | null;
           shipping_address?: NonNullable<Json>;
           shipping_paise?: number;
           status?: string;
@@ -555,6 +595,9 @@ export type Database = {
       };
       payments: {
         Row: {
+          gateway_mode: string | null;
+          gateway_receipt: string | null;
+          review_required: boolean;
           amount_paise: number;
           attempt_no: number;
           created_at: string;
@@ -569,6 +612,9 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          gateway_mode?: string | null;
+          gateway_receipt?: string | null;
+          review_required?: boolean;
           amount_paise: number;
           attempt_no: number;
           created_at?: string;
@@ -582,6 +628,9 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          gateway_mode?: string | null;
+          gateway_receipt?: string | null;
+          review_required?: boolean;
           amount_paise?: number;
           attempt_no?: number;
           created_at?: string;
@@ -915,6 +964,7 @@ export type Database = {
       };
       shipments: {
         Row: {
+          tracking_url: string | null;
           awb: string | null;
           courier: string | null;
           created_at: string;
@@ -929,6 +979,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          tracking_url?: string | null;
           awb?: string | null;
           courier?: string | null;
           created_at?: string;
@@ -942,6 +993,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          tracking_url?: string | null;
           awb?: string | null;
           courier?: string | null;
           created_at?: string;
@@ -1056,11 +1108,131 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_order_metrics: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_orders: {
+        Args: { p_filters: Json; p_limit?: number; p_offset?: number };
+        Returns: Json;
+      };
+      admin_order_detail: { Args: { p_order: string }; Returns: Json };
+      admin_fulfillment_update: {
+        Args: {
+          p_order: string;
+          p_operation: string;
+          p_version: number;
+          p_updated_at: string;
+          p_action: string;
+          p_payload: Json;
+        };
+        Returns: Json;
+      };
+      payment_methods: { Args: Record<PropertyKey, never>; Returns: Json };
+      payment_checkout_quote: {
+        Args: {
+          p_method: string;
+          p_address_id?: string;
+          p_guest_address?: Json;
+        };
+        Returns: Json;
+      };
+      create_payment_checkout: {
+        Args: {
+          p_key: string;
+          p_digest: string;
+          p_method: string;
+          p_address_id?: string;
+          p_guest_address?: Json;
+        };
+        Returns: Json;
+      };
+
+      collect_cod: { Args: { p_number: string }; Returns: Json };
+      begin_gateway: {
+        Args: {
+          p_uid: string;
+          p_guest: boolean;
+          p_number: string;
+          p_mode: string;
+        };
+        Returns: Json;
+      };
+      gateway_context: {
+        Args: { p_uid: string; p_guest: boolean; p_number: string };
+        Returns: Json;
+      };
+      attach_gateway: {
+        Args: {
+          p_uid: string;
+          p_guest: boolean;
+          p_receipt: string;
+          p_gateway_order: string;
+          p_amount: number;
+          p_currency: string;
+          p_mode: string;
+        };
+        Returns: Json;
+      };
+      apply_gateway_event: {
+        Args: {
+          p_event: string;
+          p_hash: string;
+          p_receipt: string;
+          p_gateway_order: string;
+          p_gateway_payment: string;
+          p_amount: number;
+          p_currency: string;
+          p_status: string;
+          p_mode: string;
+          p_uid?: string;
+        };
+        Returns: Json;
+      };
       adjust_stock: {
         Args: { delta: number; note: string; operation: string; v: string };
         Returns: undefined;
       };
       admin_access: { Args: Record<PropertyKey, never>; Returns: boolean };
+      cancel_checkout: { Args: { p_number: string }; Returns: Json };
+      change_address: {
+        Args: {
+          p_action: string;
+          p_address?: Json;
+          p_default?: boolean;
+          p_id?: string;
+        };
+        Returns: Json;
+      };
+      checkout_quote: {
+        Args: { p_address_id?: string; p_guest_address?: Json };
+        Returns: Json;
+      };
+      claim_guest_transfer: { Args: { p_token: string }; Returns: Json };
+      create_checkout: {
+        Args: {
+          p_address_id?: string;
+          p_digest: string;
+          p_guest_address?: Json;
+          p_key: string;
+        };
+        Returns: Json;
+      };
+      customer_addresses: { Args: Record<PropertyKey, never>; Returns: Json };
+      customer_order: { Args: { p_number: string }; Returns: Json };
+      customer_orders: {
+        Args: { p_limit?: number; p_offset?: number };
+        Returns: Json;
+      };
+      lookup_checkout: { Args: { p_key: string }; Returns: Json };
+      prepare_guest_transfer: { Args: { p_email: string }; Returns: string };
+      shopping_change: {
+        Args: {
+          p_action: string;
+          p_product?: string;
+          p_quantity?: number;
+          p_variant?: string;
+        };
+        Returns: undefined;
+      };
+      shopping_state: { Args: Record<PropertyKey, never>; Returns: Json };
       store_overview: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1074,6 +1246,54 @@ export type Database = {
           published_products: number;
           refunded_paise: string;
           total_orders: number;
+        }[];
+      };
+      storefront_catalog: {
+        Args: {
+          p_category?: string;
+          p_color?: string;
+          p_exclude_slug?: string;
+          p_featured?: boolean;
+          p_limit?: number;
+          p_max_paise?: number;
+          p_min_paise?: number;
+          p_offset?: number;
+          p_search?: string;
+          p_size?: string;
+          p_sort?: string;
+        };
+        Returns: {
+          category_name: string;
+          category_slug: string;
+          effective_price_paise: number;
+          featured: boolean;
+          image_alt: string;
+          image_path: string;
+          name: string;
+          price_varies: boolean;
+          product_id: string;
+          published_at: string;
+          regular_price_paise: number;
+          slug: string;
+        }[];
+      };
+      storefront_options: {
+        Args: { p_category?: string };
+        Returns: {
+          kind: string;
+          value: string;
+        }[];
+      };
+      storefront_variants: {
+        Args: { p_slug: string };
+        Returns: {
+          color: string;
+          price_paise: number;
+          quantity_limit: number;
+          sale_price_paise: number;
+          size: string;
+          sku: string;
+          variant_id: string;
         }[];
       };
     };
