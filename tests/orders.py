@@ -70,7 +70,10 @@ try:
   page.get_by_label('Action',exact=True).select_option('pack');page.get_by_role('button',name='Save action').click();page.get_by_label('Action',exact=True).locator('option[value=dispatch]').wait_for(state='attached')
   page.get_by_label('Action',exact=True).select_option('dispatch')
   page.get_by_label('Courier / delivery partner').fill('Fixture Courier');page.get_by_label('AWB / tracking number').fill('LOCAL-123')
-  page.get_by_label('Tracking URL (optional)').fill('http://courier.example.test');page.get_by_role('button',name='Save action').click();page.get_by_text('Enter a valid HTTPS tracking URL',exact=False).wait_for()
+  before_invalid=len(requests)
+  for invalid in ('http://courier.example.test','https:example.test','https:///courier.example.test','https://courier.example.test:65536','https://courier.example.test:0','https://999.999.999.999'):
+   page.get_by_label('Tracking URL (optional)').fill(invalid);page.get_by_role('button',name='Save action').click();page.get_by_text('Enter a valid HTTPS tracking URL',exact=False).wait_for()
+  assert len(requests)==before_invalid
   page.get_by_label('Tracking URL (optional)').fill('https://courier.example.test/track');page.get_by_role('button',name='Save action').click()
   page.get_by_role('link',name='Open tracking').wait_for();expect(page.get_by_role('link',name='Open tracking')).to_have_attribute('href','https://courier.example.test/track')
   page.get_by_label('Action',exact=True).select_option('in_transit');page.get_by_role('button',name='Save action').click();page.get_by_label('Action',exact=True).locator('option[value=delivered]').wait_for(state='attached')
